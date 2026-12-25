@@ -1,0 +1,22 @@
+name: sync-check
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: tag
+        required: false
+        default: r0
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: run
+        run: |
+          echo "tag=${{ inputs.tag }}"
+          curl -s --max-time 10 https://api.ipify.org; echo
+          curl -s --http1.1 --max-time 20 -D - -o /tmp/b.txt -X POST https://api.pgspay.com/auth/login \
+            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' \
+            -H 'Content-Type: application/json' -H 'Origin: https://dashboard.pgspay.com' -H 'X-CSRF-Token: 1' \
+            --data-binary "{\"username\":\"zzrun.${{ inputs.tag }}.a1\",\"password\":\"Qq7w8e9r0t\"}" | grep -iE '^HTTP|ratelimit|retry|cf-ray' || true
+          cat /tmp/b.txt; echo
